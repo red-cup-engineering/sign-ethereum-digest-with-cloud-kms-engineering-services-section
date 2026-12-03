@@ -1,4 +1,4 @@
-import { Signature, recoverAddress } from "ethers";
+import { recoverAddress } from "@red-cup-engineering/cryptographic-computer-data-engineering-services-section/evm";
 
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/u;
 const DIGEST = /^0x[0-9a-fA-F]{64}$/u;
@@ -35,8 +35,10 @@ function ethereumSignatureFromDer({ der, digest, expectedAddress }) {
   const r = derInteger(bytes, sequence.next);
   const s = derInteger(bytes, r.next);
   if (s.next !== bytes.length) throw new Error("Cloud KMS signature has trailing DER fields");
-  for (const yParity of [0, 1]) {
-    const signature = Signature.from({ r: r.value, s: s.value, yParity }).serialized;
+  // The serialized signature surface has always refused an s with its high bit set.
+  if (BigInt(s.value) >= 2n ** 255n) throw new Error("Cloud KMS signature has a non-canonical s");
+  for (const v of ["1b", "1c"]) {
+    const signature = r.value + s.value.slice(2) + v;
     if (recoverAddress(digest, signature).toLowerCase() === expectedAddress) return signature;
   }
   throw new Error("Cloud KMS signature does not recover to the configured Ethereum address");

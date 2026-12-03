@@ -11,10 +11,14 @@
     "src"
   ],
   "scripts": {
-    "check": "node --check src/index.mjs"
+    "check": "node --check src/index.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "ethers": "6.17.0"
+    "@red-cup-engineering/cryptographic-computer-data-engineering-services-section": "0.3.9-dev.0"
+  },
+  "engines": {
+    "node": ">=24.2.0"
   },
   "license": "MIT",
   "funding": {
